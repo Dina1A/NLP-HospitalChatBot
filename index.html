@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مستشفى الأهلي - بوت المساعدة</title>
+    <style>
+        body { font-family: Arial, sans-serif; background:#e6f2ff; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
+        #chat-container { background:white; width:450px; padding:20px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.2); }
+        #chat-container h2 { text-align:center; color:#004080; }
+        #messages { height:350px; overflow-y:auto; border:1px solid #ccc; padding:10px; margin-bottom:10px; border-radius:5px; background:#f9f9f9; }
+        .message { margin:5px 0; padding:5px 10px; border-radius:5px; max-width:80%; word-wrap:break-word; }
+        .user { text-align:right; background:#d9f0ff; margin-left:auto; }
+        .bot { text-align:left; background:#cce0ff; margin-right:auto; }
+        input[type="text"] { width:calc(100% - 70px); padding:8px; border-radius:5px; border:1px solid #ccc; }
+        button { width:60px; padding:8px; margin-left:5px; border:none; border-radius:5px; background:#004080; color:white; cursor:pointer; }
+        button:hover { background:#00264d; }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <h2>مستشفى الأهلي - بوت المساعدة</h2>
+        <div id="messages"></div>
+        <input type="text" id="user-input" placeholder="اكتب رسالتك هنا...">
+        <button onclick="sendMessage()">إرسال</button>
+    </div>
+
+    <script>
+        function addMessage(text, sender) {
+            const messagesDiv = document.getElementById('messages');
+            const msg = document.createElement('div');
+            msg.classList.add('message', sender);
+            msg.textContent = text;
+            messagesDiv.appendChild(msg);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMessage("أنت: " + text, 'user');
+            input.value = '';
+            input.focus();
+
+            try {
+                const response = await fetch("/get_reply", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await response.json();
+                addMessage("البوت: " + data.reply, 'bot');
+            } catch (err) {
+                addMessage("البوت: حدث خطأ في الاتصال بالخادم.", 'bot');
+            }
+        }
+    </script>
+</body>
+</html>
